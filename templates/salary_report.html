@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ report_title }}</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            border-bottom: 2px solid #334155;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        h1 {
+            color: #38bdf8;
+            margin: 0;
+        }
+
+        .meta {
+            color: #94a3b8;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ report_title }}</h1>
+            <p class="meta">Data Source: SQLite Warehouse | Generated: {{ generated_at }}</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="card">
+                <div id="chart_distribution"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Inject the Jinja variable safely as JSON data -->
+    <script type="application/json" id="chart-data">
+        {{ chart_json | safe }}
+    </script>
+
+    <!-- 2. Parse it in your actual JavaScript logic -->
+    <script>
+        const rawData = document.getElementById('chart-data').textContent;
+        const chartData = JSON.parse(rawData);
+
+        Plotly.newPlot('chart_distribution', chartData.data, chartData.layout, { responsive: true });
+    </script>
+</body>
+
+</html>
